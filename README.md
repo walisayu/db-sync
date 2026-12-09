@@ -2,6 +2,18 @@
 
 跨平台桌面資料庫比對與複製同步工具，支援 **SQL Server** 與 **PostgreSQL**，協助檢查來源與目的資料庫的結構與資料差異、產生修復 SQL，並將物件與資料分階段複製同步至目的資料庫。
 
+> 本儲存庫僅用於發布 DbSync 各平台預編譯執行檔與版本說明。
+
+## 下載與安裝
+
+請前往 [Releases](https://github.com/walisayu/db-sync/releases) 下載對應作業系統的最新版本（免安裝 .NET 執行環境，解壓縮即可使用）：
+
+- **Windows (x64)**：`DbSync-<version>-win-x64.zip` — 解壓縮後執行 `DbSync.exe`
+- **macOS (Apple Silicon)**：`DbSync-<version>-osx-arm64.zip` — 解壓縮後開啟 `DbSync.app`
+- **Linux (x64)**：`DbSync-<version>-linux-x64.tar.gz` — 解壓縮後執行 `./DbSync`
+
+> macOS 初次開啟若出現未驗證開發者提示，請於「系統設定 → 隱私權與安全性」中選擇允許開啟，或於應用程式圖示按右鍵選擇「打開」。
+
 ## 主要功能
 
 ### 1. 資料庫比對
@@ -20,64 +32,6 @@
 - 支援 SQL Server 與 PostgreSQL 結構化連線設定與即時連線測試。
 - 支援連線設定 JSON 匯入／匯出，方便跨機器搬移設定。
 - 提供深色與淺色主題切換。
-
-## 技術架構
-
-採用四層分層架構，以 **.NET 10** 與 **Avalonia 12** 開發，支援 **Native AOT** 原生編譯：
-
-```text
-Source/
-├── DbSync.slnx                 # 解決方案檔
-├── Directory.Build.props       # 共用建置設定（net10.0、版本號）
-├── DbSync.Domain/              # 核心領域模型、列舉、例外與服務／儲存庫介面
-├── DbSync.Application/         # 比對引擎（CompareEngine）、複製引擎（CopyEngine）、修復 SQL 產生器
-├── DbSync.Infrastructure/      # SQL Server / PostgreSQL 驅動實作與本機 JSON 持久化
-├── DbSync.App/                 # Avalonia 12 桌面介面（MVVM、Compiled Bindings）
-├── DbSync.Domain.Tests/        # Domain 層 xUnit 單元測試
-└── DbSync.Application.Tests/   # Application 層 xUnit 單元測試
-```
-
-### 主要套件
-- [Avalonia](https://avaloniaui.net/) 12.2.1（Fluent 主題、編譯綁定）
-- [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) 8.4.2
-- [Microsoft.Data.SqlClient](https://github.com/dotnet/SqlClient) 8.0.0
-- [Npgsql](https://www.npgsql.org/) 11.0.0
-- [xUnit](https://xunit.net/) 2.9.3
-
-## 開發與建置
-
-### 環境需求
-- [.NET 10 SDK](https://dotnet.microsoft.com/)
-
-### 常用指令
-
-```bash
-# 建置整個解決方案
-dotnet build DbSync.slnx
-
-# 啟動桌面應用程式
-dotnet run --project DbSync.App
-
-# 執行單元測試
-dotnet test DbSync.slnx
-```
-
-### 發布 Native AOT 執行檔
-
-專案已預設啟用 `PublishAot`，需在目標作業系統本機編譯（或由 `.github/workflows/release.yml` 於 GitHub Actions 雲端自動完成三平台編譯並發布至公開儲存庫 `walisayu/db-sync`）：
-
-```bash
-# Windows (x64，需於 Windows 執行)
-dotnet publish DbSync.App -c Release -r win-x64 -o ./publish/win-x64
-
-# macOS (Apple Silicon，需於 macOS 執行)
-dotnet publish DbSync.App -c Release -r osx-arm64 -o ./publish/osx-arm64
-
-# Linux (x64，需於 Linux 執行並安裝 clang、zlib1g-dev)
-dotnet publish DbSync.App -c Release -r linux-x64 -o ./publish/linux-x64
-```
-
-> 推送版本標籤（例如 `git tag v2.0.0 && git push origin v2.0.0`）或於 GitHub Actions 手動觸發 `Build & Publish Public Release`，即會自動執行單元測試、三平台 Native AOT 編譯，並將壓縮檔與 `SHA256SUMS.txt` 發布至 `walisayu/db-sync` 的 Releases。
 
 ## 本機資料與隱私說明
 
